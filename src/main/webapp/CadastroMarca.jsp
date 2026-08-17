@@ -1,4 +1,5 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <!DOCTYPE html>
 <html>
@@ -6,117 +7,96 @@
         <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Cadastro de Marcas - Loja Virtual</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
         <link rel="stylesheet" href="${pageContext.request.contextPath}${URL_BASE}/css/Estilo.css">
     </head>
     <body>
-        <!-- HEADER DE NAVEGAÇÃO -->
-        <nav class="navbar">
-            <div class="navbar-container">
-                <a href="${pageContext.request.contextPath}${URL_BASE}/" class="navbar-brand">
-                    🏪 Loja Virtual
-                </a>
-                <ul class="navbar-menu">
-                    <li><a href="${pageContext.request.contextPath}${URL_BASE}/Index.jsp">Início</a></li>
-                    <li><a href="${pageContext.request.contextPath}${URL_BASE}/MarcaControlador" class="active">Marcas</a></li>
-                    <li><a href="${pageContext.request.contextPath}${URL_BASE}/CategoriaControlador">Categorias</a></li>
-                    <li><a href="${pageContext.request.contextPath}${URL_BASE}/TransportadoraControlador">Transportadoras</a></li>
-                    <li><a href="${pageContext.request.contextPath}${URL_BASE}/FornecedorControlador">Fornecedores</a></li>
-                    <li><a href="${pageContext.request.contextPath}${URL_BASE}/ClienteControlador">Clientes</a></li>
-                </ul>
-            </div>
-        </nav>
+        <c:set var="paginaAtual" value="marcas" />
+        <jsp:include page="/Menu.jsp" />
 
-        <!-- CONTAINER PRINCIPAL -->
-        <div class="main-container">
-           
-            <!-- CABEÇALHO DA PÁGINA -->
-            <div class="page-header">
-                <h1>Gerenciamento de Marcas</h1>
-                <p>Cadastre e gerencie as Marcas</p>
+        <div class="container main-container">
+            <div class="bg-white rounded-3 shadow p-4 mb-4 text-center">
+                <h1 class="fw-bold h3">Gerenciamento de Marcas</h1>
+                <p class="text-muted mb-0">Cadastre e gerencie as Marcas</p>
             </div>
-       
-            <div class="form-container">
-                <form name="cadastro" method="get" action="${pageContext.request.contextPath}${URL_BASE}/MarcaControlador">
+
+            <div class="bg-white rounded-3 shadow p-4 mb-4">
+                <form method="get" action="${pageContext.request.contextPath}${URL_BASE}/MarcaControlador">
                     <input type="hidden" name="opcao" value="${empty opcao ? 'cadastrar' : opcao}">
                     <input type="hidden" name="idMarca" value="${idMarca}">
-                   
-                    <div class="form-group">
-                        <label>Nome da Marca:</label>
-                        <input type="text" name="nome" value="${nome}" required/>
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label">Nome da Marca:</label>
+                            <input type="text" class="form-control" name="nome" value="${nome}" required/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label">País de Origem:</label>
+                            <input type="text" class="form-control" name="paisOrigem" value="${paisOrigem}"/>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Descrição:</label>
+                            <textarea class="form-control" name="descricao" rows="3">${descricao}</textarea>
+                        </div>
                     </div>
-                   
-                    <div class="form-group">
-                        <label>Descrição:</label>
-                        <textarea name="descricao" rows="3">${descricao}</textarea>
+
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Salvar</button>
+                        <button type="submit" class="btn btn-outline-secondary"
+                                formaction="${pageContext.request.contextPath}${URL_BASE}/MarcaControlador?opcao=cancelar">
+                            Cancelar
+                        </button>
                     </div>
-                   
-                    <div class="form-group">
-                        <label>País de Origem:</label>
-                        <input type="text" name="paisOrigem" value="${paisOrigem}"/>
-                    </div>
-                   
-                    <input type="submit" value="Salvar" name="btnSalvar"/>
-                </form>
-               
-                <form name="cancelar" method="get" action="${pageContext.request.contextPath}${URL_BASE}/MarcaControlador" style="display: inline;">
-                    <input type="hidden" name="opcao" value="cancelar">
-                    <input type="submit" value="Cancelar" name="btnCancelar"/>
                 </form>
             </div>
-           
+
             <c:if test="${not empty mensagem}">
-                <div class="mensagem">${mensagem}</div>
+                <c:set var="tipoMensagem" value="${fn:contains(mensagem, 'ERRO') ? 'alert-danger' : 'alert-success'}" />
+                <div class="alert ${tipoMensagem} mensagem-feedback">${mensagem}</div>
             </c:if>
-           
-            <!-- Tabela com Lista de Marcas -->
-            <table>
-                <c:if test="${not empty listaMarcas}">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>NOME</th>
-                            <th>DESCRIÇÃO</th>
-                            <th>PAÍS DE ORIGEM</th>
-                            <th>ALTERAR</th>
-                            <th>EXCLUIR</th>
-                        </tr>
-                    </thead>
-                </c:if>
-                <tbody>
-                    <c:forEach var="marca" items="${listaMarcas}">
-                        <tr>
-                            <td>${marca.idMarca}</td>
-                            <td>${marca.nome}</td>
-                            <td>${marca.descricao}</td>
-                            <td>${marca.paisOrigem}</td>
-                           
-                            <!-- Botão Alterar -->
-                            <td>
-                                <form method="get" action="${pageContext.request.contextPath}${URL_BASE}/MarcaControlador">
-                                    <input type="hidden" name="idMarca" value="${marca.idMarca}">
-                                    <input type="hidden" name="nome" value="${marca.nome}">
-                                    <input type="hidden" name="descricao" value="${marca.descricao}">
-                                    <input type="hidden" name="paisOrigem" value="${marca.paisOrigem}">
-                                    <input type="hidden" name="opcao" value="enviarAlterar">
-                                    <button type="submit">ALTERAR</button>
-                                </form>
-                            </td>
-                           
-                            <!-- Botão Excluir -->
-                            <td>
-                                <form method="get" action="${pageContext.request.contextPath}${URL_BASE}/MarcaControlador">
-                                    <input type="hidden" name="idMarca" value="${marca.idMarca}">
-                                    <input type="hidden" name="nome" value="${marca.nome}">
-                                    <input type="hidden" name="descricao" value="${marca.descricao}">
-                                    <input type="hidden" name="paisOrigem" value="${marca.paisOrigem}">
-                                    <input type="hidden" name="opcao" value="enviarExcluir">
-                                    <button type="submit" class="btn-excluir">EXCLUIR</button>
-                                </form>
-                            </td>
-                        </tr>
-                    </c:forEach>
-                </tbody>
-            </table>
+
+            <div class="bg-white rounded-3 shadow p-3">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover align-middle mb-0">
+                        <c:if test="${not empty listaMarcas}">
+                            <thead class="table-dark">
+                                <tr><th>ID</th><th>NOME</th><th>PAÍS</th><th>DESCRIÇÃO</th><th>AÇÕES</th></tr>
+                            </thead>
+                        </c:if>
+                        <tbody>
+                            <c:forEach var="marca" items="${listaMarcas}">
+                                <tr>
+                                    <td>${marca.idMarca}</td>
+                                    <td>${marca.nome}</td>
+                                    <td>${marca.paisOrigem}</td>
+                                    <td>${marca.descricao}</td>
+                                    <td>
+                                        <div class="d-flex gap-1">
+                                            <form method="get" action="${pageContext.request.contextPath}${URL_BASE}/MarcaControlador">
+                                                <input type="hidden" name="idMarca" value="${marca.idMarca}">
+                                                <input type="hidden" name="nome" value="${marca.nome}">
+                                                <input type="hidden" name="paisOrigem" value="${marca.paisOrigem}">
+                                                <input type="hidden" name="descricao" value="${marca.descricao}">
+                                                <input type="hidden" name="opcao" value="enviarAlterar">
+                                                <button type="submit" class="btn btn-warning btn-sm">Alterar</button>
+                                            </form>
+                                            <form method="get" action="${pageContext.request.contextPath}${URL_BASE}/MarcaControlador">
+                                                <input type="hidden" name="idMarca" value="${marca.idMarca}">
+                                                <input type="hidden" name="nome" value="${marca.nome}">
+                                                <input type="hidden" name="paisOrigem" value="${marca.paisOrigem}">
+                                                <input type="hidden" name="descricao" value="${marca.descricao}">
+                                                <input type="hidden" name="opcao" value="enviarExcluir">
+                                                <button type="submit" class="btn btn-danger btn-sm">Excluir</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </c:forEach>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     </body>
 </html>

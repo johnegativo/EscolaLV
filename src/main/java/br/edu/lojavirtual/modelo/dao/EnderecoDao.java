@@ -30,9 +30,9 @@ public class EnderecoDao extends GenericoDAO<Endereco> {
     }
 
     /**
-     * DELETE - Remove endereço
-     * ATENÇÃO: enderecos é referenciado por pedidos (fk_pedidos_enderecos1)
-     * Se o endereço já tiver pedidos associados, a exclusão vai falhar por FK
+     * DELETE - Remove endereço ATENÇÃO: enderecos é referenciado por pedidos
+     * (fk_pedidos_enderecos1) Se o endereço já tiver pedidos associados, a
+     * exclusão vai falhar por FK
      */
     public boolean excluir(Endereco endereco) {
         String sql = "DELETE FROM enderecos WHERE id_endereco=?";
@@ -46,8 +46,8 @@ public class EnderecoDao extends GenericoDAO<Endereco> {
     }
 
     /**
-     * RowMapper - converte cada linha do ResultSet em um objeto Endereco
-     * Mapeia também nome_cliente, que só existe por causa do JOIN
+     * RowMapper - converte cada linha do ResultSet em um objeto Endereco Mapeia
+     * também nome_cliente, que só existe por causa do JOIN
      */
     private static class EnderecoRowMapper implements RowMapper<Endereco> {
 
@@ -74,8 +74,8 @@ public class EnderecoDao extends GenericoDAO<Endereco> {
     }
 
     /**
-     * SELECT ALL com JOIN - busca todos os endereços trazendo também
-     * o nome do cliente, em vez de só o ID
+     * SELECT ALL com JOIN - busca todos os endereços trazendo também o nome do
+     * cliente, em vez de só o ID
      */
     public List<Endereco> buscarTodosEnderecos() {
         String sql = "SELECT e.*, c.nome AS nome_cliente "
@@ -94,5 +94,18 @@ public class EnderecoDao extends GenericoDAO<Endereco> {
                 + "JOIN clientes c ON e.clientes_id_cliente = c.id_cliente "
                 + "WHERE e.id_endereco = ?";
         return buscarPorId(sql, new EnderecoRowMapper(), id);
+    }
+
+    /**
+     * Busca o primeiro endereço cadastrado de um cliente específico. Usado pelo
+     * Caixa para preencher automaticamente o endereço de entrega, já que a tela
+     * de venda rápida não pede esse campo ao operador.
+     */
+    public Endereco buscarPrimeiroEnderecoPorCliente(int idCliente) {
+        String sql = "SELECT e.*, c.nome AS nome_cliente "
+                + "FROM enderecos e "
+                + "JOIN clientes c ON e.clientes_id_cliente = c.id_cliente "
+                + "WHERE e.clientes_id_cliente = ? LIMIT 1";
+        return buscarPorId(sql, new EnderecoRowMapper(), idCliente);
     }
 }
