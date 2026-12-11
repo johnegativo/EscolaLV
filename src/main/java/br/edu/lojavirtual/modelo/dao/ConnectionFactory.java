@@ -11,11 +11,30 @@ public class ConnectionFactory {
         return (v == null || v.isEmpty()) ? padrao : v;
     }
 
-    private static final String DB_URL = "jdbc:mysql://" + env("MYSQLHOST", "localhost") + ":" + env("MYSQLPORT", "3306")
-            + "/" + env("MYSQLDATABASE", "projetolojavirtual") + "?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true";
+    private static final String DB_URL = montarUrl();
     private static final String DB_DRIVER = "com.mysql.cj.jdbc.Driver";
-    private static final String DB_USER = env("MYSQLUSER", "root");
-    private static final String DB_PASSWORD = env("MYSQLPASSWORD", "1234");
+    private static final String DB_USER = env("DB_USER", env("MYSQLUSER", "root"));
+    private static final String DB_PASSWORD = env("DB_PASSWORD", env("MYSQLPASSWORD", "1234"));
+
+    private static String montarUrl() {
+        String url = env("DB_URL", "");
+        if (url.startsWith("jdbc:")) {
+            return url;
+        }
+        if (url.startsWith("mysql://")) {
+            // formato mysql://[usuario:senha@]host:porta/banco
+            String resto = url.substring("mysql://".length());
+            int arroba = resto.lastIndexOf('@');
+            if (arroba >= 0) {
+                resto = resto.substring(arroba + 1);
+            }
+            return "jdbc:mysql://" + resto + (resto.contains("?") ? "&" : "?")
+                    + "useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true";
+        }
+        return "jdbc:mysql://" + env("MYSQLHOST", "localhost") + ":" + env("MYSQLPORT", "3306")
+                + "/" + env("MYSQLDATABASE", "projetolojavirtual")
+                + "?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true";
+    }
 
     private static ConnectionFactory instance;
 
