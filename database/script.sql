@@ -1367,6 +1367,15 @@ DROP TABLE IF EXISTS `vw_receita_por_metodo_pagamento`;
 CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `vw_receita_por_metodo_pagamento` AS select `pagamentos`.`metodo` AS `metodo`,count(0) AS `total_transacoes`,round(sum(`pagamentos`.`valor`),2) AS `receita_total`,round(avg(`pagamentos`.`valor`),2) AS `ticket_medio` from `pagamentos` where (`pagamentos`.`status` = 'Aprovado') group by `pagamentos`.`metodo` order by `receita_total` desc
 ;
 
+-- Normalização do fluxo de pedidos: estas versões duplicavam regras já
+-- existentes no dump. Se ficarem ativas, o estoque é movimentado duas vezes.
+-- Mantemos as triggers tri_estoque_*, tri_valor_total_* e
+-- tri_reembolso_automatico, que são as versões canônicas do projeto.
+DROP TRIGGER IF EXISTS `_tri_estoquePosVenda`;
+DROP TRIGGER IF EXISTS `_tri_valorTotalInsere`;
+DROP TRIGGER IF EXISTS `_tri_valorTotalDeleta`;
+DROP TRIGGER IF EXISTS `_tri_reembolsoAutomatico`;
+
 /*!40103 SET TIME_ZONE=IFNULL(@OLD_TIME_ZONE, 'system') */;
 /*!40101 SET SQL_MODE=IFNULL(@OLD_SQL_MODE, '') */;
 /*!40014 SET FOREIGN_KEY_CHECKS=IFNULL(@OLD_FOREIGN_KEY_CHECKS, 1) */;

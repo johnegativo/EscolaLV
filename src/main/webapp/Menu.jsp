@@ -1,88 +1,120 @@
+<%@page pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
 <%-- 
-    MENU.JSP - Navbar reutiliz·vel do sistema
+    MENU.JSP - Navbar reutiliz√°vel do sistema
     
-    Como usar em outras p·ginas:
-    1. Defina a vari·vel "paginaAtual" ANTES do include, com o nome
-       exato de uma das opÁıes abaixo (ex: "produtos", "pedidos")
+    Como usar em outras p√°ginas:
+    1. Defina a vari√°vel "paginaAtual" ANTES do include, com o nome
+       exato de uma das op√ß√µes abaixo (ex: "produtos", "pedidos") e scope="request"
     2. Inclua este arquivo com: jsp:include page="/Menu.jsp"
     
     Valores aceitos para paginaAtual:
     inicio, marcas, categorias, transportadoras, fornecedores, clientes,
-    produtos, enderecos, pedidos, itensPedido, pagamentos, avaliacoes
+    produtos, enderecos, pedidos, itensPedido, pagamentos, avaliacoes, caixa, relatorios
 --%>
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow">
+<nav aria-label="Navega√ß√£o principal" class="navbar navbar-expand-xl app-navbar">
     <div class="container-fluid px-4">
 
         <!-- Marca/logo -->
-        <a class="navbar-brand fw-bold fs-4" href="${pageContext.request.contextPath}${URL_BASE}/">
-            ? Loja Virtual
+        <a class="navbar-brand" href="${pageContext.request.contextPath}${URL_BASE}/">
+            <span class="brand-mark" aria-hidden="true">LV</span> Loja Virtual
         </a>
 
-        <!-- Bot„o hamb˙rguer (aparece sÛ em telas pequenas) -->
+        <div class="d-flex align-items-center gap-3 ms-auto me-3">
+            <c:choose>
+                <c:when test="${not empty sessionScope.usuarioId}">
+                    <span class="small text-muted">Ol√°, <c:out value="${sessionScope.usuarioNome}"/></span>
+                    <form action="${pageContext.request.contextPath}/LogoutControlador" method="post" class="m-0">
+                        <input type="hidden" name="csrfToken" value="<c:out value='${sessionScope.csrfToken}'/>">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">Sair</button>
+                    </form>
+                </c:when>
+                <c:otherwise><a class="btn btn-outline-secondary btn-sm" href="${pageContext.request.contextPath}/Login.jsp">Entrar</a></c:otherwise>
+            </c:choose>
+        </div>
+
+        <!-- Bot√£o hamb√∫rguer (aparece s√≥ em telas pequenas) -->
         <button class="navbar-toggler" type="button"
                 data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
                 aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menu">
             <span class="navbar-toggler-icon"></span>
         </button>
 
-        <!-- Conte˙do que colapsa no celular -->
+        <!-- Conte√∫do que colapsa no celular -->
         <div class="collapse navbar-collapse" id="menuPrincipal">
-            <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+            <ul class="navbar-nav mb-0">
 
                 <li class="nav-item">
                     <a class="nav-link ${paginaAtual == 'inicio' ? 'active fw-bold' : ''}"
-                       href="${pageContext.request.contextPath}${URL_BASE}/">InÌcio</a>
+                       aria-current="${paginaAtual == 'inicio' ? 'page' : 'false'}"
+                       href="${pageContext.request.contextPath}${URL_BASE}/">In√≠cio</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link ${paginaAtual == 'marcas' ? 'active fw-bold' : ''}"
+                       aria-current="${paginaAtual == 'marcas' ? 'page' : 'false'}"
                        href="${pageContext.request.contextPath}${URL_BASE}/MarcaControlador">Marcas</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link ${paginaAtual == 'categorias' ? 'active fw-bold' : ''}"
+                       aria-current="${paginaAtual == 'categorias' ? 'page' : 'false'}"
                        href="${pageContext.request.contextPath}${URL_BASE}/CategoriaControlador">Categorias</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link ${paginaAtual == 'transportadoras' ? 'active fw-bold' : ''}"
+                       aria-current="${paginaAtual == 'transportadoras' ? 'page' : 'false'}"
                        href="${pageContext.request.contextPath}${URL_BASE}/TransportadoraControlador">Transportadoras</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link ${paginaAtual == 'fornecedores' ? 'active fw-bold' : ''}"
+                       aria-current="${paginaAtual == 'fornecedores' ? 'page' : 'false'}"
                        href="${pageContext.request.contextPath}${URL_BASE}/FornecedorControlador">Fornecedores</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link ${paginaAtual == 'clientes' ? 'active fw-bold' : ''}"
+                       aria-current="${paginaAtual == 'clientes' ? 'page' : 'false'}"
                        href="${pageContext.request.contextPath}${URL_BASE}/ClienteControlador">Clientes</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link ${paginaAtual == 'produtos' ? 'active fw-bold' : ''}"
+                       aria-current="${paginaAtual == 'produtos' ? 'page' : 'false'}"
                        href="${pageContext.request.contextPath}${URL_BASE}/ProdutoControlador">Produtos</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link ${paginaAtual == 'enderecos' ? 'active fw-bold' : ''}"
-                       href="${pageContext.request.contextPath}${URL_BASE}/EnderecoControlador">EndereÁos</a>
+                       aria-current="${paginaAtual == 'enderecos' ? 'page' : 'false'}"
+                       href="${pageContext.request.contextPath}${URL_BASE}/EnderecoControlador">Endere√ßos</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link ${paginaAtual == 'pedidos' ? 'active fw-bold' : ''}"
+                       aria-current="${paginaAtual == 'pedidos' ? 'page' : 'false'}"
                        href="${pageContext.request.contextPath}${URL_BASE}/PedidoControlador">Pedidos</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link ${paginaAtual == 'itensPedido' ? 'active fw-bold' : ''}"
+                       aria-current="${paginaAtual == 'itensPedido' ? 'page' : 'false'}"
                        href="${pageContext.request.contextPath}${URL_BASE}/ItemPedidoControlador">Itens de Pedido</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link ${paginaAtual == 'pagamentos' ? 'active fw-bold' : ''}"
+                       aria-current="${paginaAtual == 'pagamentos' ? 'page' : 'false'}"
                        href="${pageContext.request.contextPath}${URL_BASE}/PagamentoControlador">Pagamentos</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link ${paginaAtual == 'avaliacoes' ? 'active fw-bold' : ''}"
-                       href="${pageContext.request.contextPath}${URL_BASE}/AvaliacaoControlador">AvaliaÁıes</a>
+                       aria-current="${paginaAtual == 'avaliacoes' ? 'page' : 'false'}"
+                       href="${pageContext.request.contextPath}${URL_BASE}/AvaliacaoControlador">Avalia√ß√µes</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link ${paginaAtual == 'caixa' ? 'active fw-bold' : ''}"
+                       aria-current="${paginaAtual == 'caixa' ? 'page' : 'false'}"
                        href="${pageContext.request.contextPath}${URL_BASE}/CaixaControlador">Caixa</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link ${paginaAtual == 'relatorios' ? 'active fw-bold' : ''}"
+                       aria-current="${paginaAtual == 'relatorios' ? 'page' : 'false'}"
+                       href="${pageContext.request.contextPath}${URL_BASE}/RelatorioControlador">Relat√≥rios</a>
                 </li>
 
             </ul>

@@ -1,0 +1,3 @@
+<%-- Recursos comuns: caminho relativo ao contexto e versao para invalidar CSS antigo em cache. --%>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/vendor/bootstrap/bootstrap.min.css?v=5.3.3">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/Estilo.css?v=20261026-dark-1">

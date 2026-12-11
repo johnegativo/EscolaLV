@@ -2,24 +2,23 @@
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR" data-bs-theme="dark">
     <head>
         <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Caixa - Loja Virtual</title>
 
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-        <link rel="stylesheet" href="${pageContext.request.contextPath}${URL_BASE}/css/Estilo.css">
+        <%@ include file="/WEB-INF/jspf/Estilos.jspf" %>
     </head>
     <body>
 
-        <c:set var="paginaAtual" value="caixa" />
+        <c:set var="paginaAtual" value="caixa" scope="request" />
         <jsp:include page="/Menu.jsp" />
 
         <div class="container main-container">
 
-            <div class="bg-white rounded-3 shadow p-4 mb-4 text-center">
-                <h1 class="fw-bold h3">Caixa - Venda Rápida</h1>
+            <div class="page-header">
+                <h1>Caixa - Venda Rápida</h1>
                 <c:if test="${estadoCaixa == 'vendendo'}">
                     <p class="text-muted mb-0">Venda #${pedidoAtual.idPedidos} - Total atual: R$ ${pedidoAtual.valorTotal}</p>
                 </c:if>
@@ -32,7 +31,7 @@
 
             <!-- Estado 1: abrir uma nova venda. -->
             <c:if test="${estadoCaixa == 'abrir'}">
-                <div class="bg-white rounded-3 shadow p-4">
+                <div class="surface form-container">
                     <form method="post" action="${pageContext.request.contextPath}${URL_BASE}/CaixaControlador">
                         <input type="hidden" name="opcao" value="abrirCaixa">
 
@@ -61,7 +60,7 @@
 
             <!-- Estado 2: incluir e revisar itens antes da finalização. -->
             <c:if test="${estadoCaixa == 'vendendo'}">
-                <div class="bg-white rounded-3 shadow p-4">
+                <div class="surface form-container">
                     <div class="row g-3">
                         <div class="col-12 col-md-4">
                             <label class="form-label">Cliente:</label>
@@ -108,7 +107,7 @@
                             <label class="form-label fw-bold">Itens da venda:</label>
                             <div class="table-responsive border rounded">
                                 <table class="table table-sm table-hover align-middle mb-0">
-                                    <thead class="table-light">
+                                    <thead>
                                         <tr>
                                             <th>Produto</th>
                                             <th class="text-center">Qtd.</th>
@@ -150,7 +149,7 @@
                         </div>
                     </div>
 
-                    <div class="mt-4 d-flex gap-2">
+                    <div class="form-actions">
                         <!-- Finalizar e cancelar têm formulários próprios, sem os campos de produto. -->
                         <form method="post" action="${pageContext.request.contextPath}${URL_BASE}/CaixaControlador">
                             <input type="hidden" name="opcao" value="finalizarVenda">
@@ -168,7 +167,7 @@
 
             <!-- Estado 3: a venda só chega aqui depois de Finalizar venda. -->
             <c:if test="${estadoCaixa == 'finalizada'}">
-                <div class="bg-white rounded-3 shadow p-4">
+                <div class="surface form-container">
                     <h4 class="fw-bold">Resumo da venda</h4>
                     <p class="mb-1"><strong>Pedido:</strong> #${pedidoFinal.idPedidos}</p>
                     <p class="mb-1"><strong>Cliente:</strong> ${pedidoFinal.nomeCliente}</p>
@@ -181,6 +180,6 @@
 
         </div>
 
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="${pageContext.request.contextPath}${URL_BASE}/vendor/bootstrap/bootstrap.bundle.min.js"></script>
     </body>
 </html>

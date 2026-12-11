@@ -2,58 +2,54 @@
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR" data-bs-theme="dark">
     <head>
         <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Cadastro de Fornecedores - Loja Virtual</title>
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-        <link rel="stylesheet" href="${pageContext.request.contextPath}${URL_BASE}/css/Estilo.css">
+        <%@ include file="/WEB-INF/jspf/Estilos.jspf" %>
     </head>
     <body>
-        <c:set var="paginaAtual" value="fornecedores" />
+        <c:set var="paginaAtual" value="fornecedores" scope="request" />
         <jsp:include page="/Menu.jsp" />
 
         <div class="container main-container">
-            <div class="bg-white rounded-3 shadow p-4 mb-4 text-center">
-                <h1 class="fw-bold h3">Gerenciamento de Fornecedores</h1>
+            <div class="page-header">
+                <h1>Gerenciamento de Fornecedores</h1>
                 <p class="text-muted mb-0">Cadastre e gerencie os Fornecedores</p>
             </div>
 
-            <div class="bg-white rounded-3 shadow p-4 mb-4">
+            <div class="surface form-container">
                 <form method="get" action="${pageContext.request.contextPath}${URL_BASE}/FornecedorControlador">
                     <input type="hidden" name="opcao" value="${empty opcao ? 'cadastrar' : opcao}">
                     <input type="hidden" name="idFornecedor" value="${idFornecedor}">
 
                     <div class="row g-3">
                         <div class="col-12 col-md-6">
-                            <label class="form-label">Nome:</label>
-                            <input type="text" class="form-control" name="nome" value="${nome}" required/>
+                            <label class="form-label" for="nome">Nome:</label>
+                            <input id="nome" type="text" class="form-control" name="nome" value="${nome}" required/>
                         </div>
                         <div class="col-12 col-md-6">
-                            <label class="form-label">CNPJ:</label>
-                            <input type="text" class="form-control" name="cnpj" value="${cnpj}" required/>
+                            <label class="form-label" for="cnpj">CNPJ:</label>
+                            <input id="cnpj" type="text" class="form-control" name="cnpj" value="${cnpj}" required/>
                         </div>
                         <div class="col-12 col-md-6">
-                            <label class="form-label">Telefone:</label>
-                            <input type="text" class="form-control" name="telefone" value="${telefone}"/>
+                            <label class="form-label" for="telefone">Telefone:</label>
+                            <input id="telefone" type="text" class="form-control" name="telefone" value="${telefone}"/>
                         </div>
                         <div class="col-12 col-md-6">
-                            <label class="form-label">E-mail:</label>
-                            <input type="email" class="form-control" name="email" value="${email}"/>
+                            <label class="form-label" for="email">E-mail:</label>
+                            <input id="email" type="email" class="form-control" name="email" value="${email}"/>
                         </div>
                         <div class="col-12">
-                            <label class="form-label">Endereço:</label>
-                            <input type="text" class="form-control" name="endereco" value="${endereco}"/>
+                            <label class="form-label" for="endereco">Endereço:</label>
+                            <input id="endereco" type="text" class="form-control" name="endereco" value="${endereco}"/>
                         </div>
                     </div>
 
-                    <div class="mt-4 d-flex gap-2">
+                    <div class="form-actions">
                         <button type="submit" class="btn btn-primary">Salvar</button>
-                        <button type="submit" class="btn btn-outline-secondary"
-                                formaction="${pageContext.request.contextPath}${URL_BASE}/FornecedorControlador?opcao=cancelar">
-                            Cancelar
-                        </button>
+                        <a class="btn btn-outline-secondary" href="${pageContext.request.contextPath}${URL_BASE}/FornecedorControlador?opcao=cancelar">Cancelar</a>
                     </div>
                 </form>
             </div>
@@ -63,15 +59,19 @@
                 <div class="alert ${tipoMensagem} mensagem-feedback">${mensagem}</div>
             </c:if>
 
-            <div class="bg-white rounded-3 shadow p-3">
-                <div class="table-responsive">
+            <div class="surface table-panel">
+                <div class="table-heading"><h2>Registros cadastrados</h2></div>
+                <div class="table-responsive" role="region" aria-label="Registros cadastrados" tabindex="0">
                     <table class="table table-striped table-hover align-middle mb-0">
                         <c:if test="${not empty listaFornecedores}">
-                            <thead class="table-dark">
+                            <thead>
                                 <tr><th>ID</th><th>NOME</th><th>CNPJ</th><th>TELEFONE</th><th>EMAIL</th><th>ENDEREÇO</th><th>AÇÕES</th></tr>
                             </thead>
                         </c:if>
                         <tbody>
+                            <c:if test="${empty listaFornecedores}">
+                                <tr><td colspan="7" class="empty-state">Nenhum registro cadastrado.</td></tr>
+                            </c:if>
                             <c:forEach var="fornecedor" items="${listaFornecedores}">
                                 <tr>
                                     <td>${fornecedor.idFornecedor}</td>
@@ -111,6 +111,6 @@
                 </div>
             </div>
         </div>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="${pageContext.request.contextPath}${URL_BASE}/vendor/bootstrap/bootstrap.bundle.min.js"></script>
     </body>
 </html>
