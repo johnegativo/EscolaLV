@@ -6,10 +6,16 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 public class ConnectionFactory {
 
-    private static final String DB_URL = "jdbc:mysql://localhost:3306/projetolojavirtual?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true";
+    private static String env(String nome, String padrao) {
+        String v = System.getenv(nome);
+        return (v == null || v.isEmpty()) ? padrao : v;
+    }
+
+    private static final String DB_URL = "jdbc:mysql://" + env("MYSQLHOST", "localhost") + ":" + env("MYSQLPORT", "3306")
+            + "/" + env("MYSQLDATABASE", "projetolojavirtual") + "?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true";
     private static final String DB_DRIVER = "com.mysql.cj.jdbc.Driver";
-    private static final String DB_USER = "root";
-    private static final String DB_PASSWORD = "1234";
+    private static final String DB_USER = env("MYSQLUSER", "root");
+    private static final String DB_PASSWORD = env("MYSQLPASSWORD", "1234");
 
     private static ConnectionFactory instance;
 
