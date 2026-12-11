@@ -54,7 +54,19 @@ public class ConnectionFactory {
     }
 
     public Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+        try {
+            return DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+        } catch (SQLException e) {
+            // Diagnostico: host/porta/banco (sem usuario e senha) e a causa raiz da falha de conexao.
+            Throwable causa = e;
+            while (causa.getCause() != null) {
+                causa = causa.getCause();
+            }
+            java.util.logging.Logger.getLogger(ConnectionFactory.class.getName()).log(
+                    java.util.logging.Level.SEVERE, "Falha ao conectar em {0}: {1}: {2}",
+                    new Object[]{DB_URL, causa.getClass().getName(), causa.getMessage()});
+            throw e;
+        }
     }
 
     public PreparedStatement getPreparedStatement(String sql) throws SQLException {
